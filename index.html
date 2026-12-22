@@ -28,6 +28,7 @@ button.alt{background:transparent;color:var(--acc)}button:disabled{opacity:.4;cu
 <label class="wide">Email<input id="email" type="email"></label><label class="wide">Website<input id="url"></label>
 <label class="wide">Street address<input id="street"></label><label>City<input id="city"></label><label>Country<input id="country"></label>
 <label class="wide">Note<input id="note"></label>
+<label class="wide">Detail<select id="detail"><option value="full">All details</option><option value="small">Small print: name, mobile, email only</option></select></label>
 <label>Shape<select id="shape"><option value="round">Round</option><option value="square">Square</option></select></label>
 <label>Printed width (mm)<input id="mm" type="number" value="30" min="10" max="200"></label>
 <label>Code colour<input id="fg" type="color" value="#08345c"></label><label>Background<input id="bg" type="color" value="#ffffff"></label>
@@ -43,6 +44,8 @@ const fields=[...document.querySelectorAll("input,select")];
 try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");fields.forEach(f=>{if(d[f.id]!=null)f.value=d[f.id]})}catch(e){}
 const val=id=>$(id).value.trim(),esc=s=>s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,");
 function vcard(){
+ if($("detail").value==="small"){const e=s=>s.replace(/([\\;,:"])/g,"\\$1");
+  return"MECARD:N:"+[val("last"),val("first")].filter(Boolean).map(e).join(",")+";"+(val("cell")?"TEL:"+val("cell").replace(/[^\d+]/g,"")+";":"")+(val("email")?"EMAIL:"+e(val("email"))+";":"")+";"}
  const g=id=>esc(val(id)),L=["BEGIN:VCARD","VERSION:3.0",`N:${g("last")};${g("first")}`,`FN:${[g("first"),g("last")].filter(Boolean).join(" ")}`];
  const add=(k,v)=>v&&L.push(k+":"+v);
  add("ORG",g("org"));add("TITLE",g("title"));add("TEL;TYPE=CELL",val("cell").replace(/[^\d+]/g,""));add("TEL;TYPE=WORK",val("work").replace(/[^\d+]/g,""));
@@ -58,17 +61,17 @@ function draw(){
  const text=vcard(),round=$("shape").value==="round",fg=$("fg").value,bg=$("bg").value;
  let q;try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];q=qrcode(0,"L");q.addData(text,"Byte");q.make()}catch(e){$("info").textContent="Too much text for one code. Shorten the note or address.";return}
  const n=q.getModuleCount(),m=round?S*.66/n:S/(n+8),o=(S-n*m)/2,R=S/2,el=[];
- const rect=(a,b,w,c)=>el.push(["r",a,b,w,c]),dot=(a,b)=>el.push(["c",a,b,m*.475,fg]);
+ const rect=(a,b,w,c,r=0)=>el.push(["r",a,b,w,c,r]),dot=(a,b)=>el.push(["c",a,b,m*.475,fg]);
  const F=[[0,0],[0,n-7],[n-7,0]],k=round?1:0,finder=(i,j)=>F.some(([a,c])=>i>=a-k&&i<a+7+k&&j>=c-k&&j<c+7+k);
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j)&&!finder(i,j)){round?dot(o+(j+.5)*m,o+(i+.5)*m):rect(o+j*m,o+i*m,m,fg)}
- for(const[i,j]of F){const a=o+j*m,b=o+i*m;if(round){for(const[r,c]of[[3.5,fg],[2.5,bg],[1.5,fg]])el.push(["c",a+3.5*m,b+3.5*m,r*m,c])}else{rect(a,b,7*m,fg);rect(a+m,b+m,5*m,bg);rect(a+2*m,b+2*m,3*m,fg)}}
+ for(const[i,j]of F){const a=o+j*m,b=o+i*m;if(round&&$("detail").value!=="small"){for(const[r,c]of[[3.5,fg],[2.5,bg],[1.5,fg]])el.push(["c",a+3.5*m,b+3.5*m,r*m,c])}else{const k=round?m:0;rect(a,b,7*m,fg,.7*k);rect(a+m,b+m,5*m,bg,.45*k);rect(a+2*m,b+2*m,3*m,fg,.3*k)}}
  if(round){let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
   for(let i=-30;i<n+30;i++)for(let j=-30;j<n+30;j++){if((i>=0&&i<n&&j>=0&&j<n)||finder(i,j))continue;const a=o+(j+.5)*m,b=o+(i+.5)*m;if(Math.hypot(a-R,b-R)<R-1.2*m&&rnd()<.48)dot(a,b)}}
  x.fillStyle=bg;x.beginPath();round?x.arc(R,R,R,0,7):x.rect(0,0,S,S);x.fill();
  const p=[`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">`,round?`<circle cx="${R}" cy="${R}" r="${R}" fill="${bg}"/>`:`<rect width="${S}" height="${S}" fill="${bg}"/>`];
- for(const[t,a,b,w,c]of el){x.fillStyle=c;x.beginPath();
+ for(const[t,a,b,w,c,r]of el){x.fillStyle=c;x.beginPath();
   if(t==="c"){x.arc(a,b,w,0,7);p.push(`<circle cx="${a.toFixed(2)}" cy="${b.toFixed(2)}" r="${w.toFixed(2)}" fill="${c}"/>`)}
-  else{x.rect(a,b,w,w);p.push(`<rect x="${a.toFixed(2)}" y="${b.toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" fill="${c}"/>`)}
+  else{r?x.roundRect(a,b,w,w,r):x.rect(a,b,w,w);p.push(`<rect x="${a.toFixed(2)}" y="${b.toFixed(2)}" width="${w.toFixed(2)}" height="${w.toFixed(2)}" rx="${r.toFixed(2)}" fill="${c}"/>`)}
   x.fill()}
  svgText=p.join("")+"</svg>";ready=true;$("png").disabled=$("svg").disabled=false;
  const dotmm=(m/S*(+val("mm")||25)),lum=h=>[1,3,5].reduce((s,i,k)=>{let v=parseInt(h.substr(i,2),16)/255;v=v<=.04045?v/12.92:((v+.055)/1.055)**2.4;return s+v*[.2126,.7152,.0722][k]},0);
