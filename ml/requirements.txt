@@ -1,0 +1,8 @@
+scikit-learn
+joblib
+numpy
+pillow
+rapidocr-onnxruntime==1.2.3
+fastapi
+uvicorn
+python-multipart

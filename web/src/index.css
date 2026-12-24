@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #f4f6f9;
+  --color-panel: #fff;
+  --color-ink: #0d1b2a;
+  --color-mute: #5b6b7c;
+  --color-line: #d7dee6;
+  --color-accent: #0a6db0;
+  --color-on-accent: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-page: #0e141b;
+    --color-panel: #161f29;
+    --color-ink: #e8eef5;
+    --color-mute: #93a3b5;
+    --color-line: #2b3845;
+    --color-accent: #4aa8e8;
+    --color-on-accent: #0e141b;
+  }
+}

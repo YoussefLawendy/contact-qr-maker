@@ -1,3 +1,8 @@
-# contact-qr-maker
+# Contact QR Maker (rebuild)
+Run these in three terminals:
 
-Fill in contact details and download a round or square vCard QR code (PNG or SVG). Runs entirely in the browser: open `index.html`.
+    cd ml  && pip install -r requirements.txt && python train.py && uvicorn service:app --port 8001
+    cd api && dotnet run --urls http://localhost:5000
+    cd web && npm install && npm run dev
+
+Then open http://localhost:5173.

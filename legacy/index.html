@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact QR Maker</title>
+<meta name="claude:search" content="A business card template filler. Upload a card template, swap in your own logo and details, type contact details, and download a card with a vCard QR code as a CMYK PDF or PNG.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#0d1b2a;--mute:#5b6b7c;--line:#d7dee6;--acc:#0a6db0}
+@media (prefers-color-scheme:dark){:root{--bg:#0e141b;--card:#161f29;--ink:#e8eef5;--mute:#93a3b5;--line:#2b3845;--acc:#4aa8e8}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:15px/22px system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px}h1{margin:0 0 12px;font-size:24px;line-height:32px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+button{padding:9px 14px;border:1px solid var(--acc);border-radius:8px;background:var(--acc);color:#fff;font:inherit;cursor:pointer}
+button.alt,nav button{background:transparent;color:var(--acc)}nav button[aria-current]{background:var(--acc);color:#fff}button:disabled{opacity:.4;cursor:default}
+label{display:block;font-size:13px;color:var(--mute);min-width:0}input,select{width:100%;margin-top:4px;padding:8px 10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+input[type=color]{height:40px;padding:4px}input[type=checkbox]{width:auto;margin:0 8px 0 0}
+canvas{max-width:100%;height:auto;border:1px solid var(--line);touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;align-items:flex-end}.row>label{flex:1 1 140px}
+.two{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.two>div:first-child{flex:1 1 360px;display:grid;gap:10px}.two>div:last-child{flex:1 1 260px;text-align:center}
+#items{display:grid;gap:8px}.it{display:grid;grid-template-columns:1fr 160px;gap:8px;align-items:center}
+.side{margin-bottom:20px}.pair{display:flex;flex-wrap:wrap;gap:12px}.pair>div{flex:1 1 320px}h2{font-size:16px;line-height:24px;margin:0 0 8px}
+.it{grid-template-columns:72px 1fr 150px auto!important;min-height:52px}.it canvas{max-width:72px;max-height:40px;border:0}@media(max-width:560px){.it{grid-template-columns:56px 1fr auto!important}.it select{grid-column:1/-1}}
+.switch{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;cursor:pointer;color:var(--ink)}.switch input,input.sw{appearance:none;width:44px!important;height:24px;margin:0!important;padding:0;border-radius:12px;background:var(--line);border:0;position:relative;cursor:pointer;flex:none}
+.switch input:after{content:"";position:absolute;width:18px;height:18px;border-radius:9px;background:#fff;top:3px;left:3px;transition:left .15s}.switch input:checked{background:var(--acc)}.switch input:checked:after{left:23px}
+button,select,input:not([type=checkbox]){min-height:44px}fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 4px;padding:12px}legend{font-size:13px;color:var(--mute)}#sizes label{flex:1 1 110px}
+.hint{color:var(--mute);font-size:13px}
+.fontrow,#sizes>div{display:flex;flex-wrap:wrap;gap:4px 12px}.fontrow>*,#sizes>div>label{flex:1 1 150px;margin:0;min-width:0}
+#sizes>div{display:none;margin:8px 0}#sizes>div.on{display:flex}
+#fontbox{background:var(--card);margin:8px 0}#fontbox p:empty{display:none}
+@media(min-width:700px) and (min-height:700px){#fontbox{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 16px rgba(0,0,0,.12)}}
+</style></head><body><main>
+<h1>Contact QR Maker</h1>
+<nav id="nav"><button data-s="1">1. Design</button><button data-s="2">2. Dynamic content</button><button data-s="3">3. Details and QR</button><button data-s="4">4. Final check</button></nav>
+
+<section id="s1">
+<p>Upload your card template. Its text, logo and QR code are removed, and yours go in the same places. If this page asks to use Claude, allow it: the template images are sent to Claude to be read.</p>
+<div class="row"><label>Card width (cm)<input id="cardw" type="number" value="9" step="0.1" min="5" max="12"></label><label>Card height (cm)<input id="cardh" type="number" value="5" step="0.1" min="3" max="8"></label></div>
+<div class="row"><label>Front, with content<input id="front" type="file" accept="image/*"></label><label>Front, without content (optional)<input id="frontblank" type="file" accept="image/*"></label></div>
+<div class="row"><label>Back, with content (optional)<input id="back" type="file" accept="image/*"></label><label>Back, without content (optional)<input id="backblank" type="file" accept="image/*"></label></div>
+<label>Your card font: a ZIP of the font family, or TTF, OTF, WOFF or WOFF2 files.<input id="font" type="file" accept=".zip,.ttf,.otf,.woff,.woff2" multiple></label>
+<p id="fontmsg" role="status" class="hint">Without a font file, the card uses Plus Jakarta Sans.</p>
+<p class="hint">The copy without content must be the same design at the same size. It is used as the background, so nothing has to be erased and nothing looks blurred.</p>
+<p id="s1msg" role="status" class="hint"></p>
+<button data-s="2">Next: check what was found</button>
+</section>
+
+<section id="s2" hidden>
+<p id="s2msg" role="status" class="hint"></p>
+<p>Turn <b>Keep</b> on for anything that should stay on the design. Everything else is removed and refilled. Drag on the left picture to add a box that was missed.</p>
+<div id="sides"></div>
+<button data-s="3">Next: add your logo and details</button>
+</section>
+
+<section id="s3" hidden><div class="two"><div>
+<fieldset><legend>Fill from a sheet (optional)</legend>
+<label>Excel or CSV file, one person per row<input id="sheet" type="file" accept=".xlsx,.csv"></label>
+<p id="sheetmsg" role="status" class="hint">Columns: Name, Position, Company, Mobile, Email, Address, Website.</p>
+<div class="row" style="margin:0;align-items:center"><button id="prev" class="alt" hidden aria-label="Previous row">&#8249;</button><span id="rowno"></span><button id="next" class="alt" hidden aria-label="Next row">&#8250;</button><button id="sample" class="alt">Download sample sheet</button></div>
+</fieldset>
+<label>Your full logo, symbol and name in one image (transparent PNG)<input id="logo" type="file" accept="image/*"></label>
+<label>Full name<input id="name"></label><label>Position<input id="title"></label><label>Company<input id="company"></label>
+<label>Mobile (start with +20)<input id="phone" type="tel"></label><label>Email<input id="email" type="email"></label>
+<label>Address<input id="address"></label><label>Website<input id="web"></label>
+<label><input id="extra" type="checkbox">Also put address and website in the QR (smaller dots)</label>
+<fieldset style="border:0;padding:0;margin:0 0 12px"><legend>QR shape</legend>
+<label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qrshape" value="square" style="width:20px;height:20px;margin:0">Square (the code only, no decoration)</label>
+<label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qrshape" value="circle" checked style="width:20px;height:20px;margin:0">Circle</label>
+</fieldset>
+<fieldset id="stylebox" style="border:0;padding:0;margin:0 0 12px 28px"><legend>Circle style</legend>
+<label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qrstyle" value="faded" checked style="width:20px;height:20px;margin:0">Faded decoration (the code stands out)</label>
+<label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qrstyle" value="full" style="width:20px;height:20px;margin:0">Full circle (all dots the same)</label></fieldset>
+<fieldset style="border:0;padding:0;margin:0 0 12px"><legend>Dot style</legend><div style="display:flex;flex-wrap:wrap;gap:0 24px"><label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qrdot" value="dots" checked style="width:20px;height:20px;margin:0">Dots</label><label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qrdot" value="rounded" style="width:20px;height:20px;margin:0">Rounded</label><label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qrdot" value="square" style="width:20px;height:20px;margin:0">Square</label></div></fieldset>
+<fieldset style="border:0;padding:0;margin:0 0 12px"><legend>Eye style</legend><div style="display:flex;flex-wrap:wrap;gap:0 24px"><label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qreye" value="square" checked style="width:20px;height:20px;margin:0">Square Eyes</label><label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qreye" value="rounded" style="width:20px;height:20px;margin:0">Rounded Eyes</label><label style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="radio" name="qreye" value="circle" style="width:20px;height:20px;margin:0">Circle Eyes</label></div></fieldset>
+<label class="switch"><input id="match" type="checkbox" checked>Match the QR colour to the card</label>
+<label class="switch"><input id="fill" type="checkbox">Solid background behind the code</label>
+<div class="row" style="margin:0"><label>QR colour<input id="fg" type="color" value="#0d1b2a"></label><label>Background colour<input id="bg" type="color" value="#ffffff"></label></div>
+</div><div><canvas id="qr" width="1600" height="1600" style="width:280px;border:0"></canvas><p id="qrmsg" class="hint" role="status"></p><button data-s="4">Next: final check</button></div></div></section>
+
+<section id="s4" hidden>
+<div id="finals"></div>
+<fieldset id="fontbox"><legend>Font size and thickness</legend>
+<div class="fontrow"><label>Field<select id="pick"></select></label><label>All text <output id="allout">100%</output><input id="allsize" type="range" min="50" max="180" value="100"></label></div>
+<div id="sizes"></div><p id="sizemsg" class="hint" role="status"></p>
+<div class="fontrow" style="align-items:center"><label class="switch"><input id="link" type="checkbox" checked>Change all sizes together (same ratio)</label><button id="resetsize" class="alt" style="flex:0 0 auto">Reset to default sizes</button></div></fieldset>
+<p class="hint">Drag any text, logo or the QR code to adjust it. The dashed line is the 80 px safe margin; it is not printed.</p>
+<div class="row"><label class="switch"><input id="useqr" type="checkbox" checked>Put the QR code on the design</label><label>QR width (cm)<input id="qrw" type="number" value="1.3" step="0.1" min="1" max="4"></label><label>Logo size (%)<input id="logosize" type="number" value="100" step="5" min="40" max="200"></label></div>
+<p id="finalmsg" role="status"></p>
+<div class="row"><button id="pdf">Download print PDF (CMYK)</button><button id="pdfall" hidden></button><button id="png" class="alt">Download PNG (screen)</button></div>
+<p class="hint">The PDF uses CMYK inks, with near-black text in 100% black. The conversion does not use your printer's colour profile, so colours can shift: ask the printer for a proof first. No bleed is added.</p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.5.2/qrcode.js"></script>
+<script>
+const $=id=>document.getElementById(id),val=id=>$(id).value.trim();
+const FIELDS=["name","title","company","phone","email","address","web"];
+const ROLES={"":"Keep as design",name:"Name",title:"Position",company:"Company",phone:"Mobile",email:"Email",address:"Address",web:"Website",logo:"Logo (yours goes here)",qr:"QR code (yours goes here)",erase:"Remove"};
+const sides={front:null,back:null},list=()=>[sides.front,sides.back].filter(Boolean);
+const SAFE=80,role=it=>it.keep?"":it.role;
+let userScale=1,textScale=1,linked=true,limiter="",sheet=[],row=0;
+let qrEl=null,logo=null,dl=null,queue=Promise.resolve();
+const size=()=>({W:Math.round((+val("cardw")||9)*240),H:Math.round((+val("cardh")||5)*240)});
+const canvas=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
+function step(n){
+ if(n>1&&!sides.front){n=1;$("s1msg").textContent="Upload the front of a template first."}
+ for(let i=1;i<5;i++)$("s"+i).hidden=i!==n;
+ document.querySelectorAll("#nav button").forEach(b=>+b.dataset.s===n?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+ if(n===2)showSides();if(n===3)makeQR();if(n===4){makeQR();showFinals()}
+}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>step(+b.dataset.s));
+const readImage=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(f)});
+
+const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("missing "+src));document.head.appendChild(s)});
+const CDN="https://cdn.jsdelivr.net/npm/";
+async function ocr(canvas){
+ if(!window.Tesseract)await load(CDN+"tesseract.js@5.1.1/dist/tesseract.min.js");
+ const w=await Tesseract.createWorker("eng");
+ await w.setParameters({tessedit_pageseg_mode:"11"});
+ const res=await w.recognize(canvas);await w.terminate();return res.data;
+}
+// a line the page-wide pass missed is read again alone, enlarged
+async function readLines(base,boxes){
+ if(!boxes.length)return;const w=await Tesseract.createWorker("eng");await w.setParameters({tessedit_pageseg_mode:"7"});
+ for(const r of boxes){const bw=r.x1-r.x0+32,bh=r.y1-r.y0+32,c=canvas(bw*2,bh*2),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(base,r.x0-16,r.y0-16,bw,bh,0,0,bw*2,bh*2);
+  const text=(await w.recognize(c)).data.text.trim(),l={text,lh:r.y1-r.y0,x0:r.x0,y0:r.y0,x1:r.x1,y1:r.y1};guess([l]);
+  if(["email","phone","web","address"].includes(l.role)){r.role=l.role;r.text=text}}
+ await w.terminate();
+}
+function toLines(data){
+ const out=[];
+ for(const l of data.lines){
+  let ws=l.words.filter(w=>/[\p{L}\p{N}]/u.test(w.text)&&w.confidence>35);
+  // drop icon misreads that sit apart at the start of a line
+  while(ws.length>1&&ws[0].text.length<=3&&!ws[0].text.startsWith("+")&&ws[1].bbox.x0-ws[0].bbox.x1>(l.bbox.y1-l.bbox.y0)*.6)ws=ws.slice(1);
+  if(!ws.length)continue;
+  const box={x0:Math.min(...ws.map(w=>w.bbox.x0)),y0:Math.min(...ws.map(w=>w.bbox.y0)),x1:Math.max(...ws.map(w=>w.bbox.x1)),y1:Math.max(...ws.map(w=>w.bbox.y1))};
+  const text=ws.map(w=>w.text).join(" ");
+  if(text.replace(/\W/g,"").length<3||box.y1-box.y0<14)continue;
+  out.push({text,...box,lh:box.y1-box.y0});
+ }
+ return out.sort((a,b)=>a.y0-b.y0);
+}
+function guess(L){
+ for(const l of L){const t=l.text;l.role=/@/.test(t)?"email":/^\W*\+?[\d\s()-]{8,}$/.test(t)?"phone":/^(www\.|https?:)/i.test(t)?"web":/\d+.*(street|st\.|road|academy|area|settlement|cairo|giza|floor|building)/i.test(t)?"address":""}
+ const co=L.filter(l=>!l.role&&/\b(solutions|integrated|systems|technologies|company|group|agency|studio|ltd|llc|inc)\b/i.test(l.text));
+ if(co.length){const f=co[0],up=L.find(l=>l!==f&&!l.role&&l.y1<=f.y0+f.lh*.3&&f.y0-l.y1<f.lh&&Math.abs(l.x0-f.x0)<f.lh);if(up&&!co.includes(up))co.unshift(up);co[0].role="company";for(const n of co.slice(1)){const a=co[0];a.text+=" "+n.text;a.x0=Math.min(a.x0,n.x0);a.x1=Math.max(a.x1,n.x1);a.y1=Math.max(a.y1,n.y1);L.splice(L.indexOf(n),1)}}
+ // second address line
+ const a=L.find(l=>l.role==="address");
+ if(a){const n=L.find(l=>l!==a&&!l.role&&l.y0>a.y0&&l.y0-a.y1<a.lh&&Math.abs(l.x0-a.x0)<a.lh);if(n){a.text+=" "+n.text;a.x1=Math.max(a.x1,n.x1);a.y1=n.y1;L.splice(L.indexOf(n),1)}}
+ const name=L.filter(l=>!l.role&&/^[\p{L} .'-]+$/u.test(l.text)&&l.text.includes(" ")).sort((p,q)=>q.lh-p.lh)[0];
+ if(name){name.role="name";const t=L.filter(l=>!l.role&&l.y0>name.y0&&l.y0-name.y1<name.lh*1.5&&Math.abs(l.x0-name.x0)<name.lh)[0];if(t)t.role="title"}
+ return L;
+}
+// text colour = the pixels in the box that differ most from the background around it
+function style(it){
+ const x=base.getContext("2d"),w=Math.max(1,it.x1-it.x0),h=Math.max(1,it.y1-it.y0),d=x.getImageData(it.x0,it.y0,w,h).data,e=x.getImageData(it.x0,Math.max(0,it.y0-6),w,1).data;
+ let bg=[0,0,0];for(let i=0;i<e.length;i+=4)for(let c=0;c<3;c++)bg[c]+=e[i+c];bg=bg.map(v=>v/w);
+ const px=[];for(let i=0;i<d.length;i+=4)px.push([Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2]),i]);
+ px.sort((a,b)=>b[0]-a[0]);const top=px.slice(0,Math.max(1,px.length*.08|0)),col=[0,0,0];for(const[,i]of top)for(let c=0;c<3;c++)col[c]+=d[i+c];
+ it.color="#"+col.map(v=>Math.round(v/top.length).toString(16).padStart(2,"0")).join("");
+ const half=top[0][0]*.5,ink=px.filter(p=>p[0]>half).length/px.length;
+ // choose the weight whose rendering of the same text covers a similar share of the box
+ let best=1e9;for(const wt of[400,500,600,800]){const c=document.createElement("canvas");c.width=w;c.height=h;const y=c.getContext("2d",{willReadFrequently:true});const one=it.lines<2;y.font=wt+" 100"+FONT;const m=y.measureText(it.text||"Sample text");
+  const fs=one?Math.min(it.lh/((m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/100),w/m.width*100):it.lh*1.05;y.font=wt+" "+fs+FONT;
+  const words=(it.text||"Sample text").split(" "),L=[""];for(const q of words){const n=(L[L.length-1]+" "+q).trim();if(!one&&y.measureText(n).width>w*1.04&&L[L.length-1])L.push(q);else L[L.length-1]=n}
+  L.forEach((l,i)=>y.fillText(l,0,y.measureText(l).actualBoundingBoxAscent+i*fs*.95));
+  const a=y.getImageData(0,0,w,h).data;let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>127)n++;const diff=Math.abs(n/(w*h)-ink);if(diff<best){best=diff;it.weight=wt}}
+}
+const DEFAULT_FONT='px "Plus Jakarta Sans",system-ui,sans-serif';
+let FONT=DEFAULT_FONT,faces=[];
+const weightOf=n=>{n=n.toLowerCase();if(/variable|\[wght/.test(n))return"100 900";
+ const t=[[/thin|hairline/,100],[/(extra|ultra)[-_ ]?light/,200],[/light/,300],[/medium/,500],[/(semi|demi)[-_ ]?bold/,600],[/(extra|ultra)[-_ ]?bold/,800],[/black|heavy/,900],[/bold/,700]].find(([r])=>r.test(n));return String(t?t[1]:400)};
+// read the entries of a ZIP with the browser's own decompressor
+async function unzip(file){
+ const b=await file.arrayBuffer(),d=new DataView(b),text=new TextDecoder(),out=[];
+ let e=b.byteLength-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("not a zip");
+ let p=d.getUint32(e+16,true);
+ for(let n=d.getUint16(e+10,true);n>0;n--){
+  const method=d.getUint16(p+10,true),size=d.getUint32(p+20,true),len=d.getUint16(p+28,true),at=d.getUint32(p+42,true);
+  const path=text.decode(new Uint8Array(b,p+46,len));p+=46+len+d.getUint16(p+30,true)+d.getUint16(p+32,true);
+  const from=at+30+d.getUint16(at+26,true)+d.getUint16(at+28,true),name=path.split("/").pop();
+  if(!/\.(ttf|otf|woff2?)$/i.test(name)||name.startsWith("._")||path.startsWith("__MACOSX"))continue;
+  const raw=new Blob([new Uint8Array(b,from,size)]);
+  out.push({name,arrayBuffer:()=>method===0?raw.arrayBuffer():new Response(raw.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()});
+ }
+ return out;
+}
+// a font family often holds many files: keep one upright file for each weight
+function choose(files){
+ const up=files.filter(f=>!/italic|oblique/i.test(f.name)),all=up.length?up:files;
+ const fixed=all.filter(f=>weightOf(f.name)!=="100 900"),pool=fixed.length&&(new Set(fixed.map(f=>weightOf(f.name))).size>1||fixed.length===all.length)?fixed:all;
+ const odd=f=>/condensed|expanded|narrow|wide/i.test(f.name)?1:0,best=new Map();
+ for(const f of[...pool].sort((a,b)=>odd(a)-odd(b)||a.name.length-b.name.length||a.name.localeCompare(b.name)))if(!best.has(weightOf(f.name)))best.set(weightOf(f.name),f);
+ return[...best.values()];
+}
+// the user's own font replaces the default
+async function setFont(picked){
+ const next=[];let use=[];
+ try{const files=[];for(const f of picked)files.push(...(/\.zip$/i.test(f.name)?await unzip(f):[f]));
+  use=choose(files);if(picked.length&&!use.length){$("fontmsg").textContent="There is no TTF, OTF, WOFF or WOFF2 file in that ZIP. The card still uses the previous font.";return}
+  for(const f of use){const face=new FontFace("CardFont",await f.arrayBuffer(),{weight:weightOf(f.name)});await face.load();next.push(face)}}
+ catch(e){$("fontmsg").textContent="That file could not be read as a font. The card still uses the previous font.";return}
+ faces.forEach(f=>document.fonts.delete(f));faces=next;faces.forEach(f=>document.fonts.add(f));
+ FONT=faces.length?'px "CardFont","Plus Jakarta Sans",system-ui,sans-serif':DEFAULT_FONT;
+ $("fontmsg").textContent=faces.length?`The card now uses ${use.map(f=>f.name).join(", ")}.`:"Without a font file, the card uses Plus Jakarta Sans.";
+ // sizes and weights are measured with the font, so measure the detected text again
+ for(const side of list())for(const it of side.items)if(it.s){base=side.base;style(it);it.s=Math.round(fontSize(it))}
+ for(const side of list())layout(side);
+}
+function fontSize(it){ // size so that the sample text matches the detected box
+ const x=base.getContext("2d");x.font=it.weight+" 100"+FONT;const one=it.lines||1,m=x.measureText(it.sample);
+ const byH=it.lh/((m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/100);
+ return one>1||!it.text?byH:Math.min(byH*1.08,(it.x1-it.x0)/m.width*100);
+}
+
+function fontSize(it){
+ const x=base.getContext("2d");x.font=it.weight+" 100"+FONT;const m=x.measureText(it.text||"Sample text"),byH=it.lh/((m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)/100);
+ return it.lines>1||!it.text?byH:Math.min(byH*1.08,(it.x1-it.x0)/m.width*100);
+}
+let base=null; // the side being measured
+function finish(side,it){base=side.base;it.lh=it.lh||it.y1-it.y0;it.lines=Math.max(1,Math.round((it.y1-it.y0)/(it.lh*1.15)));style(it);it.s=Math.round(fontSize(it));
+ it.center=Math.abs((it.x0+it.x1)/2-side.base.width/2)<side.base.width*.03;it.px=it.center?(it.x0+it.x1)/2:it.x0;it.py=it.y0+it.s*.76}
+
+/* find text lines and drawings with no network: sharp edges are joined into marks */
+function findObjects(cv){
+ const W=cv.width,H=cv.height,d=cv.getContext("2d").getImageData(0,0,W,H).data,edge=new Uint8Array(W*H),seen=new Uint8Array(W*H),stack=new Int32Array(W*H),parts=[];
+ const diff=(a,b)=>Math.abs(d[a]-d[b])+Math.abs(d[a+1]-d[b+1])+Math.abs(d[a+2]-d[b+2]);
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4;if(diff(i-4,i+4)>90||diff(i-W*4,i+W*4)>90)edge[y*W+x]=1}
+ for(let p=0;p<W*H;p++){if(!edge[p]||seen[p])continue;let n=0,x0=W,y0=H,x1=0,y1=0;stack[n++]=p;seen[p]=1;
+  while(n){const q=stack[--n],x=q%W,y=q/W|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const r=q+j*W+i;if(edge[r]&&!seen[r]){seen[r]=1;stack[n++]=r}}}
+  const w=x1-x0+1,h=y1-y0+1;if(h>=8&&h<=H*.7&&w<=W*.7&&w>=2)parts.push({x0,y0,x1:x1+1,y1:y1+1})}
+ const G=24,gw=Math.ceil(W/G),gh=Math.ceil(H/G),busy=new Uint16Array(gw*gh),done=new Uint8Array(gw*gh),codes=[];
+ for(let p=0;p<W*H;p++)if(edge[p])busy[((p/W|0)/G|0)*gw+((p%W)/G|0)]++;
+ const on=c=>busy[c]>G*G*.16;
+ for(let c=0;c<gw*gh;c++){if(!on(c)||done[c])continue;const todo=[c];done[c]=1;let n=0,x0=gw,y0=gh,x1=0,y1=0;
+  while(todo.length){const q=todo.pop(),x=q%gw,y=q/gw|0;n++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const X=x+i,Y=y+j,r=Y*gw+X;if(X>=0&&Y>=0&&X<gw&&Y<gh&&on(r)&&!done[r]){done[r]=1;todo.push(r)}}}
+  const w=x1-x0+1,h=y1-y0+1;if(w*G>=190&&h*G>=190&&w/h>.75&&w/h<1.33&&n/(w*h)>.6){const b={x0:x0*G,y0:y0*G,x1:Math.min(W,(x1+1)*G),y1:Math.min(H,(y1+1)*G)};
+   // include the finder squares and dots on the rim
+   for(const m of parts){const cx=(m.x0+m.x1)/2,cy=(m.y0+m.y1)/2;if(m.x1-m.x0<(w*G)*.5&&cx>b.x0-G&&cx<b.x1+G&&cy>b.y0-G&&cy<b.y1+G){b.x0=Math.min(b.x0,m.x0);b.y0=Math.min(b.y0,m.y0);b.x1=Math.max(b.x1,m.x1);b.y1=Math.max(b.y1,m.y1)}}
+   if(b.x1-b.x0<150||b.y1-b.y0<150)continue;
+   const t=Math.round((b.x1-b.x0)*.08);b.round=[[b.x0,b.y0],[b.x1-t,b.y0],[b.x0,b.y1-t],[b.x1-t,b.y1-t]].every(([X,Y])=>{let e=0;for(let y=Y;y<Y+t;y++)for(let x=X;x<X+t;x++)e+=edge[y*W+x]||0;return e<t*t*.02});
+   if(!b.round){
+   // columns and rows of a code cross many modules, the frame around it only one or two edges
+   const runs=(a0,a1,at)=>{let n=0,was=0;for(let v=a0;v<a1;v++){const e=at(v);if(e&&!was)n++;was=e}return n};
+   const col=X=>runs(b.y0,b.y1,Y=>edge[Y*W+X])>=6,line=Y=>runs(b.x0,b.x1,X=>edge[Y*W+X])>=6,q={...b};
+   for(let pass=0;pass<2;pass++){while(q.x0<q.x1&&!col(q.x0))q.x0++;while(q.x1>q.x0&&!col(q.x1-1))q.x1--;Object.assign(b,{x0:q.x0,x1:q.x1});
+    while(q.y0<q.y1&&!line(q.y0))q.y0++;while(q.y1>q.y0&&!line(q.y1-1))q.y1--;Object.assign(b,{y0:q.y0,y1:q.y1})}
+   }
+   codes.push(b)}}
+ const inCode=m=>codes.some(q=>(m.x0+m.x1)/2>q.x0&&(m.x0+m.x1)/2<q.x1&&(m.y0+m.y1)/2>q.y0&&(m.y0+m.y1)/2<q.y1);
+ for(let i=parts.length-1;i>=0;i--)if(inCode(parts[i]))parts.splice(i,1);
+ const inside=(c,o)=>c!==o&&c.x0>=o.x0&&c.x1<=o.x1&&c.y0>=o.y0&&c.y1<=o.y1,icon=o=>{const w=o.x1-o.x0,h=o.y1-o.y0;return h>60&&w/h>.85&&w/h<1.18&&parts.filter(c=>inside(c,o)).length>=2},icons=parts.filter(icon);
+ const outer=parts.filter(c=>!parts.some(o=>inside(c,o))),marks=outer.filter(c=>!icons.includes(c)&&c.y1-c.y0<=H*.14&&c.x1-c.x0<=W*.3).sort((a,b)=>a.x0-b.x0),lines=[];
+ // a square mark standing apart from what follows is an icon; touching it, it is a letter
+ const square=l=>{const w=l.x1-l.x0,t=l.y1-l.y0;return t>=60&&w/t>.85&&w/t<1.18},apart=(a,b)=>(square(a)||square(b))&&Math.max(b.x0-a.x1,a.x0-b.x1)>Math.min(a.y1-a.y0,b.y1-b.y0)*.35;
+ for(const c of marks){const h=c.y1-c.y0;
+  const l=lines.find(l=>{const lh=l.y1-l.y0,over=Math.min(c.y1,l.y1)-Math.max(c.y0,l.y0);return !apart(l,c)&&over>Math.min(h,lh)*.5&&c.x0-l.x1<Math.min(h,lh)*.9+6&&h<lh*1.8&&lh<h*2.2});
+  if(l){l.x1=Math.max(l.x1,c.x1);l.y0=Math.min(l.y0,c.y0);l.y1=Math.max(l.y1,c.y1);l.parts.push(c)}else lines.push({...c,parts:[c]})}
+ for(let again=true;again;){again=false;
+  for(let i=0;i<lines.length;i++)for(let j=lines.length-1;j>i;j--){const a=lines[i],b=lines[j],ha=a.y1-a.y0,hb=b.y1-b.y0,h=Math.min(ha,hb);
+   const gap=Math.max(b.x0-a.x1,a.x0-b.x1);
+   if(!apart(a,b)&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>h*.6&&Math.max(ha,hb)<h*1.45&&gap<Math.max(ha,hb)*1.3){a.x0=Math.min(a.x0,b.x0);a.y0=Math.min(a.y0,b.y0);a.x1=Math.max(a.x1,b.x1);a.y1=Math.max(a.y1,b.y1);a.parts.push(...b.parts);lines.splice(j,1);again=true}}}
+ const text=lines.filter(l=>l.parts.length>=3&&l.y1-l.y0>=16&&l.x1-l.x0>(l.y1-l.y0)*2);
+ // whatever is not part of a text line is a drawing; touching pieces are one drawing
+ const art=outer.filter(c=>!text.some(l=>l.parts.includes(c))).map(c=>({x0:c.x0,y0:c.y0,x1:c.x1,y1:c.y1}));
+ for(let again=true;again;){again=false;for(let i=0;i<art.length;i++)for(let j=art.length-1;j>i;j--){const a=art[i],b=art[j];if(b.x0<a.x1+14&&a.x0<b.x1+14&&b.y0<a.y1+14&&a.y0<b.y1+14){a.x0=Math.min(a.x0,b.x0);a.y0=Math.min(a.y0,b.y0);a.x1=Math.max(a.x1,b.x1);a.y1=Math.max(a.y1,b.y1);art.splice(j,1);again=true}}}
+ const make=(b,kind)=>({x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,lh:b.y1-b.y0,kind,text:"",role:""});
+ return[...codes.map(b=>({...make(b,"art"),role:"qr",round:b.round})),...text.map(b=>make(b,"text")),...art.filter(a=>Math.max(a.x1-a.x0,a.y1-a.y0)>=44&&a.x0>6&&a.y0>6&&a.x1<W-6&&a.y1<H-6&&!text.some(t=>a.x0<t.x1&&t.x0<a.x1&&a.y0<t.y1&&t.y0<a.y1)).map(b=>make(b,"art"))].sort((a,b)=>a.y0-b.y0||a.x0-b.x0).slice(0,40);
+}
+// Claude reads the numbered boxes (only inside Claude, and only if the viewer allows it)
+async function readBoxes(sample,side,L){
+ const c=canvas(side.base.width,side.base.height),x=c.getContext("2d");x.drawImage(side.base,0,0);x.font="700 26px system-ui";x.lineWidth=3;
+ L.forEach((l,i)=>{x.strokeStyle="#e8590c";x.strokeRect(l.x0-4,l.y0-4,l.x1-l.x0+8,l.y1-l.y0+8);x.fillStyle="#e8590c";x.fillRect(l.x0-48,l.y0-4,40,30);x.fillStyle="#fff";x.fillText(i+1,l.x0-44,l.y0+20)});
+ const img=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.92));
+ const out=await sample.json('This is a business card TEMPLATE with orange numbered boxes around detected objects. For each number reply with the exact text inside the box (empty for a picture) and its role. Roles: "name" (person), "title" (job position), "company" (company name written as text; when it sits beside or under a logo symbol it is part of that logo but still answer "company"), "phone", "email", "address", "web", "logo" (a company logo symbol or picture that belongs to one company or person), "qr" (a QR code or a placeholder for one), "keep" (design that every user keeps: field icons such as phone, mail or home, lines, shapes, background art), "erase" (other sample content such as a slogan or photo). Leave icons out of the text. Reply with only a JSON array like [{"n":1,"text":"Jane Doe","role":"name"}].',{images:img,cache:false});
+ const seen=new Set();
+ for(const r of Array.isArray(out)?out:[]){const l=L[r.n-1];if(!l)continue;seen.add(l);l.text=String(r.text||"").slice(0,200);if(l.role!=="qr")l.role=r.role!=="keep"&&Object.hasOwn(ROLES,r.role)?r.role:""}
+ return merge(L);
+}
+// a field written on two lines becomes one box
+function merge(L){
+ for(let i=0;i<L.length;i++){const a=L[i];if(a.role!=="address"&&a.role!=="company")continue;for(let j=L.length-1;j>i;j--){const n=L[j];if(n.role!==a.role||n.y0-a.y1>a.lh*1.5)continue;a.text=(a.text+" "+n.text).trim();a.x0=Math.min(a.x0,n.x0);a.x1=Math.max(a.x1,n.x1);a.y0=Math.min(a.y0,n.y0);a.y1=Math.max(a.y1,n.y1);L.splice(j,1)}}
+ return L;
+}
+// without Claude: words come from the browser reader, drawings from the finder
+async function readHere(side){
+ const found=detect(side);let words=[];
+ try{words=guess(toLines(await ocr(side.base)));if(!words.some(w=>w.role))words=guess(toLines(await ocr(sharpText(copy(side.base)))));
+  const co=words.filter(l=>!l.role&&/\b(solutions|integrated|systems|technologies|company|group|agency|studio|ltd|llc|inc)\b/i.test(l.text));
+  if(co.length){const f=co[0],up=words.find(l=>l!==f&&!l.role&&l.y0<f.y0&&f.y0-l.y1<f.lh&&Math.abs(l.x0-f.x0)<f.lh);[up,...co].forEach(l=>l&&(l.role="company"))}
+ }catch(e){return found}
+ const codes=found.filter(f=>f.role==="qr"),within=w=>codes.some(q=>(w.x0+w.x1)/2>q.x0&&(w.x0+w.x1)/2<q.x1&&(w.y0+w.y1)/2>q.y0&&(w.y0+w.y1)/2<q.y1);
+ words=words.filter(w=>w.role&&!within(w)&&!(side.mask&&changed(side.mask,w)<.03));words.forEach(w=>w.kind="text");merge(words);
+ for(const w of words)for(const r of found){const rw=r.x1-r.x0,rh=r.y1-r.y0;
+  if(r.kind==="art"&&rh<200&&rw/rh>.85&&rw/rh<1.18&&r.x0<w.x0+20&&r.x1>w.x0&&r.x1<w.x0+rw*1.5&&Math.min(r.y1,w.y1)-Math.max(r.y0,w.y0)>rh*.4){
+   const t=found.find(f=>f.kind==="text"&&f.x0>=r.x1&&f.y0<w.y1&&f.y1>w.y0);if(t){w.x0=t.x0;w.text=w.text.replace(/^[^\p{L}\p{N}+]*\S{0,2}[\])|}]\s*/u,"")}}}
+ for(const w of words.filter(w=>w.role==="address"))for(const f of found)if(f.kind==="text"&&Math.abs(f.x0-w.x0)<w.lh*.5&&f.y0>w.y0+w.lh*.6&&f.y0-w.y1<w.lh){w.y1=Math.max(w.y1,f.y1);w.x1=Math.max(w.x1,f.x1)}
+ const hit=(a,b)=>a.x0<b.x1&&b.x0<a.x1&&a.y0<b.y1&&b.y0<a.y1,rest=found.filter(f=>!words.some(w=>hit(f,w)));
+ try{await readLines(side.base,rest.filter(r=>r.kind==="text"&&!r.role))}catch(e){}
+ for(const r of rest){const w=r.x1-r.x0,h=r.y1-r.y0;if(!r.role&&r.kind==="art"&&h>=130)r.role=w/h>.9&&w/h<1.1&&h>300?"qr":"logo"}
+ return[...words,...rest].sort((a,b)=>a.y0-b.y0);
+}
+const copy=cv=>{const c=canvas(cv.width,cv.height);c.getContext("2d",{willReadFrequently:true}).drawImage(cv,0,0);return c};
+// black text on white from any colour scheme: keep what differs strongly from its blurred surroundings
+function sharpText(cv){
+ const b=document.createElement("canvas");b.width=cv.width;b.height=cv.height;const y=b.getContext("2d",{willReadFrequently:true});y.filter="blur(30px)";y.drawImage(cv,0,0);
+ const x=cv.getContext("2d"),a=x.getImageData(0,0,cv.width,cv.height),q=y.getImageData(0,0,cv.width,cv.height).data,o=document.createElement("canvas");o.width=cv.width;o.height=cv.height;
+ for(let i=0;i<a.data.length;i+=4){let m=0;for(let c=0;c<3;c++)m+=(a.data[i+c]-q[i+c])*[.3,.6,.1][c];const v=Math.abs(m)>50?0:255;a.data[i]=a.data[i+1]=a.data[i+2]=v;a.data[i+3]=255}
+ o.getContext("2d").putImageData(a,0,0);return o;
+}
+
+/* the template with all content removed: each hole is filled from the colours around it */
+function clean(side){
+ if(side.blank){const c=copy(side.blank),x=c.getContext("2d");for(const it of side.items)if(!role(it)&&!it.slot&&!it.same){const w=it.x1-it.x0,h=it.y1-it.y0;x.drawImage(side.base,it.x0,it.y0,w,h,it.x0,it.y0,w,h)}side.clean=c;return}
+ const c=copy(side.base),x=c.getContext("2d"),W=c.width,H=c.height,a=x.getImageData(0,0,W,H),d=a.data,hole=new Uint8Array(W*H);
+ for(const it of side.items){if(!role(it)||it.slot)continue;const p=it.role==="logo"||it.role==="qr"?16:14;for(let y=Math.max(0,it.y0-p);y<Math.min(H,it.y1+p);y++){let l=it.x0-p,r=it.x1+p;if(it.round){const ry=(it.y1-it.y0)/2+p,v=(y-(it.y0+it.y1)/2)/ry;if(Math.abs(v)>=1)continue;const half=((it.x1-it.x0)/2+p)*Math.sqrt(1-v*v);l=Math.round((it.x0+it.x1)/2-half);r=Math.round((it.x0+it.x1)/2+half)}hole.fill(1,y*W+Math.max(0,l),y*W+Math.min(W,r))}}
+ const skip=hole.slice();
+ for(const it of side.items){if(role(it)||Math.max(it.x1-it.x0,it.y1-it.y0)>200)continue;for(let y=Math.max(0,it.y0-4);y<Math.min(H,it.y1+4);y++)skip.fill(1,y*W+Math.max(0,it.x0-4),y*W+Math.min(W,it.x1+4))}
+ const lv=[{w:W,h:H,v:new Float32Array(W*H*3),k:new Float32Array(W*H)}];
+ for(let i=0;i<W*H;i++)if(!skip[i]){lv[0].k[i]=1;for(let j=0;j<3;j++)lv[0].v[i*3+j]=d[i*4+j]}
+ while(lv.at(-1).w>2&&lv.at(-1).h>2){const f=lv.at(-1),w=Math.ceil(f.w/2),h=Math.ceil(f.h/2),g={w,h,v:new Float32Array(w*h*3),k:new Float32Array(w*h)},n=new Float32Array(w*h);
+  for(let y=0;y<f.h;y++)for(let i=0;i<f.w;i++){const p=y*f.w+i;if(!f.k[p])continue;const q=(y>>1)*w+(i>>1);n[q]++;for(let j=0;j<3;j++)g.v[q*3+j]+=f.v[p*3+j]}
+  for(let q=0;q<w*h;q++)if(n[q]){g.k[q]=1;for(let j=0;j<3;j++)g.v[q*3+j]/=n[q]}lv.push(g)}
+ for(let l=lv.length-2;l>=0;l--){const f=lv[l],g=lv[l+1];
+  for(let y=0;y<f.h;y++)for(let i=0;i<f.w;i++){const p=y*f.w+i;if(f.k[p])continue;const gx=Math.max(0,Math.min(g.w-1,(i-.5)/2)),gy=Math.max(0,Math.min(g.h-1,(y-.5)/2)),x0=gx|0,y0=gy|0,x1=Math.min(g.w-1,x0+1),y1=Math.min(g.h-1,y0+1),fx=gx-x0,fy=gy-y0;
+   for(let j=0;j<3;j++)f.v[p*3+j]=(g.v[(y0*g.w+x0)*3+j]*(1-fx)+g.v[(y0*g.w+x1)*3+j]*fx)*(1-fy)+(g.v[(y1*g.w+x0)*3+j]*(1-fx)+g.v[(y1*g.w+x1)*3+j]*fx)*fy}}
+ const v=lv[0].v,holes=[];for(let i=0;i<W*H;i++)if(hole[i]){const x=i%W,y=i/W|0;if(x&&y&&x<W-1&&y<H-1)holes.push(i)}
+ for(let t=0;t<40;t++)for(const i of holes)for(let j=0;j<3;j++)v[i*3+j]=(v[(i-1)*3+j]+v[(i+1)*3+j]+v[(i-W)*3+j]+v[(i+W)*3+j])/4;
+ const lm=i=>d[i*4]*.3+d[i*4+1]*.6+d[i*4+2]*.1,dev=[];
+ for(let i=W+1;i<W*H-W-1;i+=7){if(hole[i]||!(hole[i-W*24]||hole[i+W*24]||hole[i-24]||hole[i+24]))continue;dev.push(Math.abs(lm(i)-(lm(i-2)+lm(i+2)+lm(i-W*2)+lm(i+W*2))/4))}
+ dev.sort((p,q)=>p-q);const grain=(dev[dev.length>>1]||0)*1.35;let seed=7;const noise=new Map();
+ for(const i of holes){const key=((i/W|0)>>1)*W+((i%W)>>1);let n=noise.get(key);if(n===undefined){n=(((seed=(seed*16807)%2147483647)/2147483647)-.5)*grain*2.4;noise.set(key,n)}for(let j=0;j<3;j++)d[i*4+j]=v[i*3+j]+n}
+ // on a flat background (a panel, a plain card) the hole takes exactly that colour, with no blur
+ for(const it of side.items){if(!role(it)||it.slot||it.round)continue;const p=it.role==="logo"||it.role==="qr"?16:14,X0=Math.max(0,it.x0-p),Y0=Math.max(0,it.y0-p),X1=Math.min(W,it.x1+p),Y1=Math.min(H,it.y1+p),ring=[];
+  const take=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H&&!skip[y*W+x])ring.push((y*W+x)*4)};
+  for(let k=1;k<=6;k+=2){for(let x=X0;x<X1;x+=3){take(x,Y0-k);take(x,Y1-1+k)}for(let y=Y0;y<Y1;y+=3){take(X0-k,y);take(X1-1+k,y)}}
+  if(ring.length<40)continue;const m=[0,1,2].map(j=>ring.map(i=>d[i+j]).sort((p,q)=>p-q)[ring.length>>1]);
+  if(ring.filter(i=>Math.abs(d[i]-m[0])+Math.abs(d[i+1]-m[1])+Math.abs(d[i+2]-m[2])<=10).length<ring.length*.93)continue;
+  for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++)if(hole[y*W+x])for(let j=0;j<3;j++)d[(y*W+x)*4+j]=m[j]}
+ x.putImageData(a,0,0);side.clean=c;
+}
+
+// side of the largest one-colour square around a point: the space a template leaves for its code
+function panel(cv,cx,cy){
+ const W=cv.width,H=cv.height,d=cv.getContext("2d").getImageData(0,0,W,H).data,at=(x,y)=>(Math.round(y)*W+Math.round(x))*4,c=at(cx,cy);let h=20;
+ for(;cx-h>1&&cy-h>1&&cx+h<W-1&&cy+h<H-1;h+=4){let off=0,n=0;
+  for(let t=-h;t<=h;t+=4)for(const[x,y]of[[cx+t,cy-h],[cx+t,cy+h],[cx-h,cy+t],[cx+h,cy+t]]){const i=at(x,y);n++;if(Math.abs(d[i]-d[c])+Math.abs(d[i+1]-d[c+1])+Math.abs(d[i+2]-d[c+2])>30)off++}
+  if(off>n*.01)break}
+ return 2*(h-4);
+}
+// the card image at card size, cropped the same way for both copies
+function cover(img,W,H){const b=canvas(W,H),x=b.getContext("2d",{willReadFrequently:true}),f=Math.max(W/img.width,H/img.height);x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(img,(W-img.width*f)/2,(H-img.height*f)/2,img.width*f,img.height*f);return b}
+// with a blank copy, content is whatever differs from it: drawn black on white for the finder
+function difference(base,blank){
+ const W=base.width,H=base.height,get=c=>c.getContext("2d").getImageData(0,0,W,H).data,a=get(base),b=get(blank),raw=new Uint8Array(W*H),m=canvas(W,H),x=m.getContext("2d",{willReadFrequently:true}),out=x.createImageData(W,H),o=out.data;let n=0;
+ for(let i=0;i<W*H;i++){const k=i*4;raw[i]=Math.abs(a[k]-b[k])+Math.abs(a[k+1]-b[k+1])+Math.abs(a[k+2]-b[k+2])>60?1:0}
+ for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=y*W+X;let on=0;
+  if(raw[i]&&X&&y&&X<W-1&&y<H-1){const t=raw[i-1]+raw[i+1]+raw[i-W]+raw[i+W]+raw[i-W-1]+raw[i-W+1]+raw[i+W-1]+raw[i+W+1];on=t>=3?1:0}
+  n+=on;o[i*4]=o[i*4+1]=o[i*4+2]=on?0:255;o[i*4+3]=255}
+ x.putImageData(out,0,0);return{mask:m,share:n/(W*H)};
+}
+// part of a box that is content, from 0 to 1
+function changed(mask,r){const w=Math.max(1,r.x1-r.x0),h=Math.max(1,r.y1-r.y0),d=mask.getContext("2d").getImageData(r.x0,r.y0,w,h).data;let n=0;for(let i=0;i<d.length;i+=4)n+=d[i]===0;return n/(w*h)}
+// the finder, plus the icons both copies share (rows line up with them)
+function detect(side){
+ if(!side.mask)return findObjects(side.base);
+ const found=findObjects(side.mask),icons=findObjects(side.base).filter(r=>r.kind==="art"&&!r.role&&r.x1-r.x0<=200&&r.y1-r.y0<=200&&changed(side.mask,r)<.03);
+ // a code is easiest to recognise on the card itself
+ const codes=findObjects(side.base).filter(r=>r.role==="qr"&&changed(side.mask,r)>.15),in_=r=>codes.some(q=>{const x=(r.x0+r.x1)/2,y=(r.y0+r.y1)/2;return x>q.x0&&x<q.x1&&y>q.y0&&y<q.y1});
+ for(const r of icons)r.same=true;return[...codes,...found.filter(r=>!in_(r)),...icons.filter(r=>!in_(r))].sort((a,b)=>a.y0-b.y0||a.x0-b.x0);
+}
+function joinLogo(side){
+ for(const logoItem of side.items.filter(i=>i.role==="logo")){
+  for(let again=true;again;){again=false;
+   for(const t of side.items){if(t===logoItem||(t.role!=="company"&&t.role!=="logo"))continue;
+    const gx=Math.max(t.x0-logoItem.x1,logoItem.x0-t.x1),gy=Math.max(t.y0-logoItem.y1,logoItem.y0-t.y1),reach=(logoItem.y1-logoItem.y0)*.8;
+    if(gx>reach||gy>reach)continue;
+    if(t.text)$("company").placeholder="e.g. "+t.text;
+    logoItem.x0=Math.min(logoItem.x0,t.x0);logoItem.y0=Math.min(logoItem.y0,t.y0);logoItem.x1=Math.max(logoItem.x1,t.x1);logoItem.y1=Math.max(logoItem.y1,t.y1);logoItem.lh=logoItem.y1-logoItem.y0;
+    side.items.splice(side.items.indexOf(t),1);again=true;break}}
+  if(!side.items.includes(logoItem))break}
+}
+// 3. rows that belong together share one size, weight and left edge; each sits level with its icon
+function layout(side){
+ const texts=side.items.filter(i=>FIELDS.includes(role(i))),mid=a=>[...a].sort((p,q)=>p-q)[(a.length-1)>>1];
+ for(const it of texts){const h=it.y1-it.y0;it.icon=side.items.find(o=>!role(o)&&o.kind==="art"&&o.x1<=it.x0+8&&it.x0-o.x1<(o.x1-o.x0)*1.5&&Math.min(o.y1,it.y1)-Math.max(o.y0,it.y0)>Math.min(h,o.y1-o.y0)*.4)}
+ const rows=texts.filter(i=>i.icon);
+ if(rows.length>1){const s=mid(rows.map(i=>i.s)),w=mid(rows.map(i=>i.weight)),x=mid(rows.map(i=>i.x0));for(const it of rows){it.s=s;it.weight=w;if(!it.center)it.px=x}}
+ const heads=texts.filter(i=>!i.icon&&!i.center);
+ for(const a of heads)for(const b of heads)if(Math.abs(a.px-b.px)<14)b.px=a.px;
+}
+function addSlot(side){const W=side.base.width,H=side.base.height,w=W*.4,h=H*.24;side.items.push({x0:Math.round((W-w)/2),y0:Math.round((H-h)/2),x1:Math.round((W+w)/2),y1:Math.round((H+h)/2),lh:h,lines:1,kind:"art",text:"",role:"logo",slot:true,keep:false,s:0,px:0,py:0,weight:400,color:"#000000"})}
+function drawSlot(x,cx,cy,w,h){x.save();x.fillStyle="rgba(255,255,255,.75)";x.fillRect(cx-w/2,cy-h/2,w,h);x.strokeStyle="#0a6db0";x.lineWidth=4;x.setLineDash([18,12]);x.strokeRect(cx-w/2,cy-h/2,w,h);x.fillStyle="#0a6db0";x.textAlign="center";x.textBaseline="middle";x.font="700 "+Math.min(56,h*.3)+"px system-ui";x.fillText("LOGO POSITION",cx,cy,w*.9);x.restore()}
+/* 1: load the template */
+async function analyse(key,img){
+ const{W,H}=size(),b=cover(img,W,H);
+ const side={key,img,base:b,items:[]};$("s1msg").textContent=`Reading the ${key} of your template. This can take up to a minute.`;
+ await Promise.all([200,300,400,500,600,700,800].map(w=>document.fonts.load(w+" 20px \"Plus Jakarta Sans\""))).catch(()=>{});
+ let note="";
+ if(blanks[key]){const blank=cover(blanks[key],W,H),{mask,share}=difference(b,blank);
+  if(share>.35)note=` The ${key} copy without content does not line up with the other one, so it was not used.`;else{side.blank=blank;side.mask=mask}}
+ if(window.claude?.use){side.items=detect(side);const sample=await claude.use("sample");let read=false;
+  if(sample&&side.items.length)try{side.items=await readBoxes(sample,side,side.items);read=true}catch(e){}
+  if(!read)note=" The boxes were not read: choose what each one is.";
+ }else side.items=await readHere(side);
+ if(side.mask)for(const i of side.items)if(i.same||changed(side.mask,i)<.03){i.role="";i.same=true}
+ joinLogo(side);side.items.forEach(i=>{i.keep=!i.role;finish(side,i)});
+ if(key==="back"&&!side.items.some(i=>i.role))addSlot(side);layout(side);
+ const q=side.items.find(i=>i.role==="qr");
+ side.qr=q?{x:(q.x0+q.x1)/2,y:(q.y0+q.y1)/2}:{x:W*.2,y:H*.5};side.hasQr=!!q;
+ sides[key]=side;clean(side);
+ if(q){const S=panel(side.clean,side.qr.x,side.qr.y);side.panel=S>=240&&S<2.2*Math.max(q.x1-q.x0,q.y1-q.y0);}
+ for(const it of side.items)if(FIELDS.includes(it.role)&&it.text)$(it.role).placeholder="e.g. "+it.text;
+ $("s1msg").textContent=$("s2msg").textContent=list().map(s=>`${s.key==="front"?"Front":"Back"}: ${s.items.length} objects found.`).join(" ")+note;
+}
+$("font").onchange=()=>{const files=[...$("font").files];queue=queue.then(async()=>{await setFont(files);if(list().length)refresh()}).catch(()=>{})};
+function pick(key){$(key).onchange=()=>{const f=$(key).files[0];if(!f)return;queue=queue.then(async()=>{await analyse(key,await readImage(f));if(!$("s2").hidden)showSides()}).catch(()=>$("s1msg").textContent="That file could not be opened. Use a PNG or JPG.")}}
+pick("front");pick("back");
+const blanks={};
+for(const key of["front","back"])$(key+"blank").onchange=()=>{const f=$(key+"blank").files[0];queue=queue.then(async()=>{blanks[key]=f?await readImage(f):null;const s=list().find(s=>s.key===key);if(s){await analyse(key,s.img);if(!$("s2").hidden)showSides()}}).catch(()=>$("s1msg").textContent="That file could not be opened. Use a PNG or JPG.")};
+["cardw","cardh"].forEach(i=>$(i).onchange=()=>{for(const s of list())queue=queue.then(()=>analyse(s.key,s.img))});
+
+/* 2: check boxes and see the clean template */
+const at=(c,e)=>{const r=c.getBoundingClientRect();return[Math.round((e.clientX-r.left)*c.width/r.width),Math.round((e.clientY-r.top)*c.height/r.height)]};
+function showSides(){
+ const root=$("sides");root.textContent="";
+ for(const side of list()){
+  const el=document.createElement("div");el.className="side";const label=side.key==="front"?"Front":"Back";
+  el.innerHTML=`<h2>${label}</h2><div class="pair"><div><p class="hint">Found on the template</p><canvas></canvas></div><div><p class="hint">Clean design</p><canvas></canvas></div></div><div class="items" style="display:grid;gap:8px;margin:12px 0"></div><button class="alt">Download clean ${side.key}</button>`;
+  const[det,out]=el.querySelectorAll("canvas"),box=el.querySelector(".items");let a=null,b=null;
+  const draw=()=>{det.width=out.width=side.base.width;det.height=out.height=side.base.height;const x=det.getContext("2d");x.drawImage(side.base,0,0);x.lineWidth=5;x.font="700 40px system-ui";
+   side.items.forEach((it,i)=>{x.strokeStyle=x.fillStyle=role(it)?"#e8590c":"#6b7785";x.strokeRect(it.x0-6,it.y0-6,it.x1-it.x0+12,it.y1-it.y0+12);x.fillText(i+1,it.x1+12,it.y0+30)});
+   if(a&&b){x.strokeStyle="#e8590c";x.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}const y=out.getContext("2d");y.drawImage(side.clean,0,0);
+   for(const it of side.items)if(it.slot&&!it.keep)drawSlot(y,(it.x0+it.x1)/2,(it.y0+it.y1)/2,it.x1-it.x0,it.y1-it.y0)};
+  const rows=()=>{box.textContent="";side.items.forEach((it,i)=>{const row=document.createElement("div");row.className="it";
+    const th=canvas(Math.max(1,it.x1-it.x0),Math.max(1,it.y1-it.y0));th.getContext("2d").drawImage(side.base,it.x0,it.y0,th.width,th.height,0,0,th.width,th.height);
+    const t=document.createElement("span");t.textContent=(i+1)+". "+(it.slot?"Logo position":it.text||(it.kind==="art"?"Picture or shape":"Text area"));
+    const s=document.createElement("select");for(const[k,v]of Object.entries(ROLES))if(k)s.add(new Option(v,k));s.value=it.role||"erase";s.style.visibility=it.keep?"hidden":"";s.setAttribute("aria-label","What replaces item "+(i+1));
+    const l=document.createElement("label");l.className="switch";const k=document.createElement("input");k.type="checkbox";k.checked=it.keep;l.append(k,"Keep");
+    const changed=()=>{layout(side);if(role(it)==="qr"){side.qr={x:(it.x0+it.x1)/2,y:(it.y0+it.y1)/2};side.hasQr=true}clean(side);draw()};
+    k.onchange=()=>{it.keep=k.checked;if(!it.keep&&!it.role)it.role="erase";s.value=it.role||"erase";s.style.visibility=it.keep?"hidden":"";changed()};
+    s.onchange=()=>{it.role=s.value;if(it.role==="logo"){joinLogo(side);setTimeout(rows)}changed()};row.append(th,t,s,l);box.append(row)})};
+  det.onpointerdown=e=>{a=at(det,e);det.setPointerCapture(e.pointerId)};det.onpointermove=e=>{if(a){b=at(det,e);draw()}};
+  det.onpointerup=()=>{if(a&&b){const it={x0:Math.min(a[0],b[0]),y0:Math.min(a[1],b[1]),x1:Math.max(a[0],b[0]),y1:Math.max(a[1],b[1]),kind:"text",text:"",role:"erase",keep:false};if(it.x1-it.x0>30&&it.y1-it.y0>16){finish(side,it);side.items.push(it);rows();clean(side)}}a=b=null;draw()};
+  el.querySelector("button").onclick=()=>side.clean.toBlob(f=>save(`clean-${side.key}.png`,f));
+  const add=document.createElement("button");add.className="alt";add.textContent="Add logo position";add.style.marginLeft="8px";add.onclick=()=>{addSlot(side);rows();draw()};el.append(add);
+  rows();draw();root.append(el);
+ }
+}
+function trim(img){
+ const c=canvas(img.width,img.height),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;
+ for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>8){x0=Math.min(x0,i);x1=Math.max(x1,i+1);y0=Math.min(y0,y);y1=Math.max(y1,y+1)}
+ if(x1<=x0)return c;const o=canvas(x1-x0,y1-y0);o.getContext("2d").drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o;
+}
+$("logo").onchange=async()=>{const f=$("logo").files[0];if(!f)return;try{logo=trim(await readImage(f))}catch(e){logo=null;$("qrmsg").textContent="The logo could not be opened. Use a PNG or JPG."}};
+
+const hex=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+const lum=h=>[1,3,5].reduce((t,i,j)=>{const v=parseInt(h.slice(i,i+2),16)/255;return t+[.2126,.7152,.0722][j]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)},0);
+function colorWarn(){const f=lum(val("fg")),b=lum(ground());return f>b?" Light dots on a dark background: some phones will not scan this.":(b+.05)/(f+.05)<4.5?" The two colours are too close: pick a darker QR colour.":""}
+/* 3: QR */
+const esc=s=>s.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,");
+function vcard(){
+ const p=val("name").split(/\s+/),last=p.length>1?p.pop():"",L=["BEGIN:VCARD","VERSION:3.0",`N:${esc(last)};${esc(p.join(" "))}`,`FN:${esc(val("name"))}`],add=(k,v)=>v&&L.push(k+":"+v);
+ add("ORG",esc(val("company")));add("TITLE",esc(val("title")));add("TEL",val("phone").replace(/[^\d+]/g,""));add("EMAIL",val("email"));
+ if($("extra").checked){if(val("address"))L.push("ADR:;;"+esc(val("address")));add("URL",val("web"))}
+ L.push("END:VCARD");return L.join("\r\n");
+}
+const qrSide=()=>list().find(s=>s.hasQr)||sides.front,oldQrKept=()=>list().some(s=>s.items.some(i=>i.role==="qr"&&i.keep));
+const qrD=side=>Math.min((+val("qrw")||1.3)*240,side.base.height-2*SAFE);
+function qrPlace(side){const D=qrD(side),W=side.base.width,H=side.base.height;side.qr.x=Math.min(W-SAFE-D/2,Math.max(SAFE+D/2,side.qr.x));side.qr.y=Math.min(H-SAFE-D/2,Math.max(SAFE+D/2,side.qr.y));return{D,X:side.qr.x-D/2,Y:side.qr.y-D/2}}
+// under: the card colour behind the code; wash: a pale tint of it
+let under="#ffffff",wash="#ffffff";
+function matchColour(){
+ const side=sides.front&&qrSide();if(!side)return;const{D,X,Y}=qrPlace(side),d=side.clean.getContext("2d").getImageData(X,Y,D,D).data,c=[0,0,0];let n=0;
+ for(let i=0;i<d.length;i+=64){for(let j=0;j<3;j++)c[j]+=d[i+j];n++}const avg=c.map(v=>v/n);under=hex(avg);wash=hex(avg.map(v=>255*.8+v*.2));
+ if(!$("match").checked)return;
+ if(1.05/(lum(under)+.05)>=2.5){$("fg").value="#ffffff";$("bg").value=under;return}
+ let fg=avg.slice();while((lum(wash)+.05)/(lum(hex(fg))+.05)<(side.panel?12:6))fg=fg.map(v=>v*.9);
+ $("bg").value=wash;$("fg").value=hex(fg);
+}
+// what the dots really sit on
+const ground=()=>$("fill").checked||$("match").checked?val("bg"):under;
+const lightDots=()=>lum(val("fg"))>lum(ground());
+function fillBack(x,cx,cy,D){x.fillStyle=val("bg");x.beginPath();isSquare()?x.roundRect(cx-D*.52,cy-D*.52,D*1.04,D*1.04,D*.08):x.arc(cx,cy,D*.54,0,7);x.fill()}
+// no disc: lighten only the card pixels that are too dark for the dots, fading out past the code
+function dissolve(x,cx,cy,D){
+ if($("fill").checked)return fillBack(x,cx,cy,D);
+ if(lightDots()||(sides.front&&qrSide().panel))return;
+ const R=D*.74,X=Math.floor(cx-R),Y=Math.floor(cy-R),S=Math.ceil(2*R),im=x.getImageData(X,Y,S,S),d=im.data,h=$("match").checked?val("bg"):wash,
+  c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),luma=(r,g,b)=>.2126*r+.7152*g+.0722*b,top=luma(...c),want=Math.min(182,top);
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const r=(isSquare()?Math.max(Math.abs(X+i-cx),Math.abs(Y+j-cy)):Math.hypot(X+i-cx,Y+j-cy))/D;if(r>=.74)continue;
+  const k=(j*S+i)*4,v=luma(d[k],d[k+1],d[k+2]);if(!d[k+3]||v>=want)continue;
+  const u=Math.min(1,Math.max(0,(.74-r)/.24)),t=(want-v)/(top-v)*u*u*(3-2*u);
+  for(let n=0;n<3;n++)d[k+n]+=(c[n]-d[k+n])*t}
+ x.putImageData(im,X,Y);
+}
+function makeQR(){
+ matchColour();
+ const c=$("qr"),x=c.getContext("2d"),S=c.width;x.clearRect(0,0,S,S);qrEl=null;
+ if(!val("name")){$("qrmsg").textContent="Enter a name to create the code.";return}
+ let q;try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];q=qrcode(0,"L");q.addData(vcard(),"Byte");q.make()}catch(e){$("qrmsg").textContent="Too much text for one code.";return}
+ // unit square: all coordinates from 0 to 1
+ const n=q.getModuleCount(),m=(isSquare()?(lightDots()?.74:.92):.68)/n,o=(1-n*m)/2,el=[],dotR={dots:.5,rounded:.3,square:0}[pick2("qrdot")]*m,side2=pick2("qrdot")==="dots"?m:m*1.02,dot=(a,b,k)=>el.push([k,[a-side2/2,b-side2/2,side2,side2,dotR]]),F=[[0,0],[0,n-7],[n-7,0]];
+ const near=(i,j)=>F.some(([a,b])=>i>=a-1&&i<a+8&&j>=b-1&&j<b+8);
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=-15;i<n+15;i++)for(let j=-15;j<n+15;j++){if(near(i,j))continue;const a=o+(j+.5)*m,b=o+(i+.5)*m;
+  if(i>=0&&i<n&&j>=0&&j<n){if(q.isDark(i,j))dot(a,b,1)}else if(!isSquare()&&Math.hypot(a-.5,b-.5)<.5-1.3*m&&rnd()<.47)dot(a,b,2)}
+ const eye={square:[0,0,0],rounded:[2,1.4,.9],circle:[3.5,2.5,1.5]}[pick2("qreye")];
+ for(const[i,j]of F){const a=o+j*m,b=o+i*m;el.push([1,[a,b,7*m,7*m,eye[0]*m],[a+m,b+m,5*m,5*m,eye[1]*m],[a+2*m,b+2*m,3*m,3*m,eye[2]*m]])}
+ qrEl={el,m};const D=S/1.5,side=sides.front&&qrSide();if(side){const q=qrPlace(side),F=q.D*1.5;x.drawImage(side.clean,side.qr.x-F/2,side.qr.y-F/2,F,F,0,0,S,S);dissolve(x,S/2,S/2,D)}else if($("fill").checked)fillBack(x,S/2,S/2,D);paintQR(x,(S-D)/2,(S-D)/2,D);
+ $("qrmsg").textContent=`Dot size at ${val("qrw")} cm: ${(m*(+val("qrw")||1.3)*10).toFixed(2)} mm. Scan it with your phone to check.${colorWarn()}`;
+}
+const fade=()=>"#"+[1,3,5].map(i=>Math.round(parseInt(val("fg").slice(i,i+2),16)*.32+parseInt(ground().slice(i,i+2),16)*.68).toString(16).padStart(2,"0")).join("");
+const pick2=n=>document.querySelector(`[name=${n}]:checked`).value;
+const isSquare=()=>document.querySelector("[name=qrshape]:checked").value==="square";
+const faded=()=>document.querySelector("[name=qrstyle]:checked").value==="faded";
+// one outline for screen and print: p has M, L, C and Z
+function outline(p,x,y,w,h,r){const c=r*.4477;
+ p.M(x+r,y);p.L(x+w-r,y);if(r)p.C(x+w-c,y,x+w,y+c,x+w,y+r);p.L(x+w,y+h-r);if(r)p.C(x+w,y+h-c,x+w-c,y+h,x+w-r,y+h);
+ p.L(x+r,y+h);if(r)p.C(x+c,y+h,x,y+h-c,x,y+h-r);p.L(x,y+r);if(r)p.C(x,y+c,x+c,y,x+r,y);p.Z()}
+function paintQR(x,X,Y,D){const p={M:(a,b)=>x.moveTo(X+a*D,Y+b*D),L:(a,b)=>x.lineTo(X+a*D,Y+b*D),C:(a,b,c,d,e,f)=>x.bezierCurveTo(X+a*D,Y+b*D,X+c*D,Y+d*D,X+e*D,Y+f*D),Z:()=>x.closePath()};
+ for(const[k,...rects]of qrEl.el){const deco=k===2&&faded(),half=deco&&lightDots();x.globalAlpha=half?.5:1;x.fillStyle=deco&&!half?fade():val("fg");x.beginPath();for(const r of rects)outline(p,...r);x.fill("evenodd")}x.globalAlpha=1}
+
+document.querySelectorAll("[name=qrstyle],[name=qrshape],[name=qrdot],[name=qreye]").forEach(r=>r.onchange=()=>{$("stylebox").hidden=isSquare();makeQR()});
+["name","title","company","phone","email","address","web","extra"].forEach(i=>$(i).oninput=makeQR);
+$("fg").oninput=()=>{$("match").checked=false;makeQR()};
+$("bg").oninput=()=>{$("match").checked=false;$("fill").checked=true;makeQR()};
+$("fill").onchange=()=>{if($("fill").checked)$("match").checked=false;makeQR()};
+$("match").onchange=()=>{if($("match").checked)$("fill").checked=false;makeQR()};
+
+/* 4: final */
+function linesOf(x,side,it,size){
+ const t=val(role(it));x.font=weightFor(it)+" "+size+FONT;if(it.lines<2)return[t];
+ const limit=Math.min(room(side,it),(it.x1-it.x0)*1.12),L=[""];for(const w of t.split(" ")){const n=(L.at(-1)+" "+w).trim();if(x.measureText(n).width>limit&&L.at(-1))L.push(w);else L[L.length-1]=n}return L;
+}
+function room(side,it){const W=side.base.width;if(it.center)return 2*Math.min(it.px-SAFE,W-SAFE-it.px);it.px=Math.max(SAFE,Math.min(it.px,W-SAFE-100));return W-SAFE-it.px}
+const textItems=()=>list().flatMap(side=>side.items.filter(it=>FIELDS.includes(role(it))&&val(role(it))).map(it=>({side,it})));
+// every text gets its default size times the chosen scale; only a text that would cross the margin is made smaller
+function fit(){
+ const x=canvas(1,1).getContext("2d"),capped=new Set();
+ for(const{side,it}of textItems()){const want=baseSize(it)*(it.adj||1)*userScale,wide=Math.max(...linesOf(x,side,it,want).map(l=>x.measureText(l).width))+(it.bold||0),m=Math.min(1,room(side,it)/wide,(side.base.height-2*SAFE)/(want*3));
+  it.capped=m<.995;it.size=want*m;if(it.capped)capped.add(`the ${ROLES[role(it)].toLowerCase()} is ${Math.round(it.size)} px, not ${Math.round(want)}`)}
+ textScale=userScale;limiter=[...capped].join(" and ");
+}
+function render(side,c,withQR,guides,disc){
+ fit();const W=side.base.width,H=side.base.height;c.width=W;c.height=H;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(side.clean,0,0);const boxes=[];
+ const showQR=qrEl&&side===qrSide()&&!oldQrKept()&&$("useqr").checked;
+ if(showQR&&(withQR||disc)){const{D}=qrPlace(side);dissolve(x,side.qr.x,side.qr.y,D)}
+ for(const it of side.items){
+  const r=role(it);
+  if(r==="logo"){const bw=it.x1-it.x0,bh=it.y1-it.y0,z=(+val("logosize")||100)/100,iw=logo?logo.width:bw,ih=logo?logo.height:bh;let k=Math.min(bw/iw,bh/ih)*z;k=Math.min(k,(W-2*SAFE)/iw,(H-2*SAFE)/ih);const w=iw*k,h=ih*k;
+   it.mx=Math.min(W-SAFE-w/2,Math.max(SAFE+w/2,it.mx??(it.x0+it.x1)/2));it.my=Math.min(H-SAFE-h/2,Math.max(SAFE+h/2,it.my??(it.y0+it.y1)/2));
+   if(logo)x.drawImage(logo,it.mx-w/2,it.my-h/2,w,h);else if(guides&&it.slot)drawSlot(x,it.mx,it.my,w,h);else continue;boxes.push({it,r:[it.mx-w/2,it.my-h/2,w,h]});continue}
+  if(!FIELDS.includes(r)||!val(r))continue;const size=it.size,lines=linesOf(x,side,it,size),gap=size*.95;
+  x.fillStyle=it.color;x.textAlign=it.center?"center":"left";x.font=weightFor(it)+" "+size+FONT;x.strokeStyle=it.color;x.lineWidth=it.bold||0;x.lineJoin="round";
+  let py=it.moved?it.py:(it.icon?(it.icon.y0+it.icon.y1)/2:(it.y0+it.y1)/2)+size*.36-(lines.length-1)*gap/2;
+  py=Math.max(SAFE+size*.76,Math.min(py,H-SAFE-size*.24-(lines.length-1)*gap));
+  let wide=0;lines.forEach((l,i)=>{x.fillText(l,it.px,py+i*gap);if(it.bold)x.strokeText(l,it.px,py+i*gap);wide=Math.max(wide,x.measureText(l).width)});
+  it.shown=py;boxes.push({it,r:[it.center?it.px-wide/2:it.px,py-size*.8,wide,size+(lines.length-1)*gap]})}
+ x.textAlign="left";
+ if(showQR&&withQR){const{D,X,Y}=qrPlace(side);paintQR(x,X,Y,D);boxes.push({it:"qr",r:[X,Y,D,D]})}
+ if(guides){x.save();x.strokeStyle="#e8590c";x.lineWidth=2;x.setLineDash([12,12]);x.strokeRect(SAFE,SAFE,W-2*SAFE,H-2*SAFE);x.restore()}
+ return boxes;
+}
+// default text sizes in px on the 240 px per cm card; other roles keep the template size
+const DEFAULT_PX={name:144,title:80,phone:64,web:64,email:64,address:64},baseSize=it=>DEFAULT_PX[role(it)]||it.s;
+const weightFor=it=>it.w||it.weight;
+const NAMES={100:"Thin",200:"Extra light",300:"Light",400:"Regular",500:"Medium",600:"Semi bold",700:"Bold",800:"Extra bold",900:"Black"};
+function weights(){
+ if(!faces.length)return[200,300,400,500,600,700,800];
+ if(faces.some(f=>/ /.test(f.weight)))return[100,200,300,400,500,600,700,800,900];
+ const w=new Set(faces.map(f=>+f.weight));if(Math.max(...w)<600)w.add(700); // the browser can fake a bold
+ return[...w].sort((a,b)=>a-b);
+}
+function setStyle(r,key,v){for(const{it}of textItems())if(role(it)===r)it[key]=v;refresh()}
+// linked sizes move together through userScale; unlinked ones keep their own factor in it.adj
+function setSize(r,px){
+ const mine=textItems().filter(({it})=>role(it)===r);if(!(px>0)||!mine.length)return;const it=mine[0].it;
+ if(linked)userScale=Math.min(2,Math.max(.3,px/(baseSize(it)*(it.adj||1))));
+ else{const f=Math.min(3,Math.max(.3,px/(baseSize(it)*userScale)));for(const m of mine)m.it.adj=f}
+ refresh();
+}
+function sizeInputs(){
+ const root=$("sizes"),seen=new Set(),items=textItems().filter(({it})=>!seen.has(role(it))&&seen.add(role(it)));fit();
+ const key=items.map(({it})=>role(it)).join()+"|"+weights();
+ if(root.dataset.key!==key){root.dataset.key=key;root.textContent="";for(const{it}of items){const r=role(it),l=document.createElement("div"),o=document.createElement("output"),g=document.createElement("input"),i=document.createElement("input"),w=document.createElement("select"),b=document.createElement("input");
+   g.type="range";g.step=1;g.setAttribute("aria-label",ROLES[r]+" size");i.type="number";i.step=1;i.min=8;i.setAttribute("aria-label",ROLES[r]+" size in px");
+   g.oninput=()=>setSize(r,+g.value);i.onchange=()=>setSize(r,+i.value);w.append(new Option("As template",""),...weights().map(v=>new Option(NAMES[v]||v,v)));w.onchange=()=>setStyle(r,"w",+w.value||0);
+   b.type="range";b.min=0;b.max=6;b.step=.5;b.oninput=()=>setStyle(r,"bold",+b.value);
+   const wl=document.createElement("label"),bl=document.createElement("label");wl.append("Weight",w);bl.append("Extra thickness",b);
+   const sl=document.createElement("label"),nl=document.createElement("label");sl.append("Size ",o,g);nl.append("Size (px)",i);
+   l.dataset.role=r;l.append(sl,nl,wl,bl);root.append(l)}}
+ const pick=$("pick"),was=pick.value;
+ if(pick.dataset.key!==root.dataset.key){pick.dataset.key=root.dataset.key;pick.textContent="";for(const{it}of items)pick.append(new Option(ROLES[role(it)],role(it)));if(items.some(({it})=>role(it)===was))pick.value=was}
+ showField();
+ items.forEach(({it},n)=>{const[o,g,i]=root.children[n].querySelectorAll("output,input"),v=Math.round(it.size);
+  g.min=Math.max(8,Math.round(baseSize(it)*.4));g.max=Math.round(baseSize(it)*2);g.value=i.value=v;const box=root.children[n],w=box.querySelector("select"),b=box.querySelectorAll("input[type=range]")[1];w.value=it.w&&weights().includes(it.w)?it.w:"";b.value=it.bold||0;o.textContent=it.capped?" at the margin limit":""});
+ $("allsize").value=Math.round(userScale*100);$("allout").textContent=Math.round((linked?textScale:userScale)*100)+"%";
+ $("sizemsg").textContent=limiter?`To stay inside the margin, ${limiter}.`:"";
+}
+const showField=()=>[...$("sizes").children].forEach(d=>d.classList.toggle("on",d.dataset.role===$("pick").value));
+$("pick").onchange=showField;
+// smallest printed text in points (240 px per cm)
+const smallest=()=>{fit();return Math.min(99,...textItems().map(({it})=>it.size*72/609.6))};
+const tiny=()=>smallest()<5?` The smallest text is ${smallest().toFixed(1)} pt, hard to read in print: shorten the longest text.`:"";
+function note(){
+ const on=$("useqr").checked,mm=qrEl?qrEl.m*(+val("qrw")||1.3)*10:0,roles=list().flatMap(s=>s.items.map(role));
+ const missing=[...new Set(roles.filter(r=>FIELDS.includes(r)&&!val(r)))].map(r=>ROLES[r].toLowerCase());if(roles.includes("logo")&&!logo)missing.push("logo");
+ const scaled=limiter?`To stay inside the margin, ${limiter}. `:"";
+ $("finalmsg").textContent=scaled+(missing.length?`Still empty: ${missing.join(", ")}. `:"")+(oldQrKept()?"The template QR code is kept, so yours is not added.":!on?"The QR code is left off the design.":!qrEl?"Add a name in step 3 to create the QR code.":tiny().trim()+(tiny()?" ":"")+`QR ${val("qrw")} cm, dot size ${mm.toFixed(2)} mm. ${mm<.33?"This is small: print a test and scan it.":"Print a test and scan it."}${colorWarn()}`);
+}
+const refresh=()=>{list().forEach(s=>s.draw?.());sizeInputs();note()};
+function showFinals(){
+ const root=$("finals");root.textContent="";
+ for(const side of list()){
+  const h=document.createElement("h2");h.textContent=side.key==="front"?"Front":"Back";const c=canvas(1,1);c.style.cursor="move";root.append(h,c);let boxes=[],grab=null;
+  const draw=side.draw=()=>{boxes=render(side,c,true,true)};
+  c.onpointerdown=e=>{const[a,b]=at(c,e),hit=[...boxes].reverse().find(({r})=>a>=r[0]&&a<=r[0]+r[2]&&b>=r[1]&&b<=r[1]+r[3]);if(!hit)return;const it=hit.it,o=it==="qr"?[side.qr.x,side.qr.y]:role(it)==="logo"?[it.mx,it.my]:[it.px,it.shown];grab={it,dx:a-o[0],dy:b-o[1]};if(it!=="qr"&&FIELDS.includes(role(it))){$("pick").value=role(it);showField()}c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!grab)return;const[a,b]=at(c,e),X=a-grab.dx,Y=b-grab.dy,it=grab.it;if(it==="qr"){side.qr={x:X,y:Y};makeQR()}else if(role(it)==="logo"){it.mx=X;it.my=Y}else{it.py=Y;it.px=X;it.moved=true}draw();note()};
+  c.onpointerup=c.onpointercancel=()=>grab=null;
+  draw();
+ }
+ const n=sheet.length;$("pdfall").hidden=n<2;$("pdfall").textContent=`Download PDF for all ${n} rows`;sizeInputs();note();
+}
+$("useqr").onchange=$("logosize").oninput=refresh;$("qrw").oninput=()=>{makeQR();refresh()};$("resetsize").onclick=()=>{userScale=1;for(const s of list())for(const i of s.items){i.adj=1;i.w=0;i.bold=0}refresh()};
+$("allsize").oninput=()=>{userScale=+$("allsize").value/100;refresh()};
+$("link").onchange=()=>{fit();
+ // keep what is on screen when switching
+ for(const{it}of textItems())it.adj=it.size/(baseSize(it)*userScale);
+ linked=$("link").checked;refresh()};
+
+/* downloads */
+if(window.claude?.use)claude.use("downloads").then(d=>dl=d);
+async function save(filename,data){try{if(dl)await dl.save({filename,data});else{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click()}}catch(e){$("finalmsg").textContent="The file was not saved. Press the button to try again."}}
+const fname=()=>(val("name").replace(/\s+/g,"-").replace(/[^\p{L}\p{N}-]/gu,"")||"business")+"-card";
+$("png").onclick=async()=>{for(const side of list()){const c=canvas(1,1);render(side,c,true,false);await save(`${fname()}-${side.key}.png`,await new Promise(ok=>c.toBlob(ok,"image/png")))}};
+async function pageData(side){
+ const c=canvas(1,1);render(side,c,false,false,true);const{width:W,height:H}=c,d=c.getContext("2d").getImageData(0,0,W,H).data,cmyk=new Uint8Array(W*H*4);
+ for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,k=1-Math.max(r,g,b);
+  if(k>.85){cmyk[i+3]=255;continue} // near-black text prints in black ink only
+  cmyk[i]=Math.round((1-r-k)/(1-k)*255);cmyk[i+1]=Math.round((1-g-k)/(1-k)*255);cmyk[i+2]=Math.round((1-b-k)/(1-k)*255);cmyk[i+3]=Math.round(k*255)}
+ const ink=hex=>{const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255),k=1-Math.max(...v);return(k>.85?[0,0,0,1]:[...v.map(c=>(1-c-k)/(1-k)),k]).map(n=>n.toFixed(3)).join(" ")+" k\n"};
+ const zip=new Uint8Array(await new Response(new Blob([cmyk]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+ const pw=(+val("cardw")||9)*72/2.54,ph=(+val("cardh")||5)*72/2.54,f=v=>v.toFixed(3);
+ let ops=`q ${f(pw)} 0 0 ${f(ph)} 0 0 cm /I Do Q\n`;
+ if($("useqr").checked&&qrEl&&side===qrSide()&&!oldQrKept()){const{D,X,Y}=qrPlace(side),k=pw/W,px=v=>f((X+v*D)*k),py=v=>f(ph-(Y+v*D)*k);
+  const path={M:(a,b)=>ops+=`${px(a)} ${py(b)} m `,L:(a,b)=>ops+=`${px(a)} ${py(b)} l `,C:(a,b,c,d,e,g)=>ops+=`${px(a)} ${py(b)} ${px(c)} ${py(d)} ${px(e)} ${py(g)} c `,Z:()=>ops+="h "};
+  for(const[kind,...rects]of qrEl.el){const deco=kind===2&&faded(),half=deco&&lightDots();ops+=(half?"/H gs ":"/F gs ")+ink(deco&&!half?fade():val("fg"));for(const r of rects)outline(path,...r);ops+="f*\n"}}
+ return{pw,ph,W,H,zip,ops:enc.encode(ops)};
+}
+const enc=new TextEncoder();
+async function makePDF(people,progress){
+ const parts=[],offs=[];let len=0,count=2;const put=s=>{const u=typeof s==="string"?enc.encode(s):s;parts.push(u);len+=u.length};
+ const obj=(id,body,stream)=>{offs[id-1]=len;put(`${id} 0 obj\n`);put(body);if(stream){put("\nstream\n");put(stream);put("\nendstream")}put("\nendobj\n")};
+ put("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>");const kids=[],plain=new Map();
+ for(const[n,apply]of people.entries()){apply();if(progress)progress(n);await new Promise(r=>setTimeout(r));
+  for(const side of list()){
+   // a side with nothing that changes per person is stored once and reused
+   const same=people.length>1&&!side.items.some(i=>FIELDS.includes(role(i)))&&side!==qrSide();
+   let page=same&&plain.get(side);
+   if(!page){const p=await pageData(side),img=++count,body=++count;obj(img,`<</Type/XObject/Subtype/Image/Width ${p.W}/Height ${p.H}/ColorSpace/DeviceCMYK/BitsPerComponent 8/Filter/FlateDecode/Length ${p.zip.length}>>`,p.zip);obj(body,`<</Length ${p.ops.length}>>`,p.ops);page={img,body,pw:p.pw,ph:p.ph};if(same)plain.set(side,page)}
+   const id=++count;kids.push(id);obj(id,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${page.pw.toFixed(3)} ${page.ph.toFixed(3)}]/Resources<</XObject<</I ${page.img} 0 R>>/ExtGState<</H<</ca .5>>/F<</ca 1>>>>>>/Contents ${page.body} 0 R>>`)}}
+ obj(2,`<</Type/Pages/Kids[${kids.map(k=>k+" 0 R").join(" ")}]/Count ${kids.length}>>`);
+ const xref=len;put(`xref\n0 ${offs.length+1}\n0000000000 65535 f \n`+offs.map(v=>String(v).padStart(10,"0")+" 00000 n \n").join(""));
+ put(`trailer\n<</Size ${offs.length+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+ return new Blob(parts,{type:"application/pdf"});
+}
+$("pdf").onclick=async()=>save(fname()+".pdf",await makePDF([()=>{}]));
+$("pdfall").onclick=async()=>{const b=$("pdfall"),back=row;b.disabled=true;
+ const small=new Set();try{const blob=await makePDF(sheet.map((r,n)=>()=>{useRow(n);if(smallest()<5)small.add(n+1)}),n=>$("finalmsg").textContent=`Making card ${n+1} of ${sheet.length}.`);useRow(back);await save("all-cards.pdf",blob);const no=sheet.filter(r=>"name"in r&&!r.name).length;refresh();if(no)$("finalmsg").textContent+=` ${no} rows have no name, so they have no QR code.`;if(small.size)$("finalmsg").textContent+=` Text is under 5 pt on rows ${[...small].join(", ")}.`}
+ finally{b.disabled=false;useRow(back)}};
+
+/* sheet: one person per row */
+const HEADERS=[["company",/company|organi[sz]ation|الشرك/i],["email",/e-?mail|البريد|ايميل|إيميل/i],["first",/^first ?name$/i],["last",/^(last|family) ?name$|surname/i],["title",/title|position|job|role|الوظيف|المسمى/i],["phone",/mobile|phone|\btel\b|whats|موبايل|هاتف|تليفون/i],["address",/address|العنوان/i],["web",/web|site|url|الموقع/i],["name",/name|الاسم|اسم/i]];
+function phoneFix(v){let p=v.replace(/[^\d+]/g,"");if(p.startsWith("00"))p="+"+p.slice(2);if(/^20\d{10}$/.test(p))p="+"+p;if(/^0?1\d{9}$/.test(p))p="+20"+p.replace(/^0/,"");const m=p.match(/^(\+20)(\d{3})(\d{3})(\d{4})$/);return m?m.slice(1).join(" "):v.trim()}
+function csvRows(t){t=t.replace(/^\uFEFF/,"");const sep=(t.split("\n")[0].match(/;/g)||[]).length>(t.split("\n")[0].match(/,/g)||[]).length?";":",",R=[[""]];let q=false;
+ for(let i=0;i<t.length;i++){const c=t[i],r=R.at(-1);if(q){if(c==='"'&&t[i+1]==='"'){r[r.length-1]+='"';i++}else if(c==='"')q=false;else r[r.length-1]+=c}else if(c==='"')q=true;else if(c===sep)r.push("");else if(c==="\n")R.push([""]);else if(c!=="\r")r[r.length-1]+=c}return R}
+async function readSheet(file){
+ if(/\.csv$/i.test(file.name))return csvRows(await file.text());
+ if(!window.ExcelJS)await load(CDN+"exceljs@4.4.0/dist/exceljs.min.js");
+ const book=new ExcelJS.Workbook();await book.xlsx.load(await file.arrayBuffer());const R=[];
+ book.worksheets[0].eachRow(r=>{const a=[];r.eachCell({includeEmpty:true},(c,i)=>a[i-1]=String(c.text??""));R.push(Array.from(a,v=>v||""))});return R;
+}
+function useRow(n){if(!sheet.length)return;row=(n+sheet.length)%sheet.length;for(const[k,v]of Object.entries(sheet[row]))$(k).value=v;makeQR();$("rowno").textContent=`Row ${row+1} of ${sheet.length}`}
+$("sheet").onchange=async()=>{const f=$("sheet").files[0];if(!f)return;$("sheetmsg").textContent="Reading the sheet.";
+ try{const R=(await readSheet(f)).filter(r=>r.some(v=>v.trim())),head=R.shift()||[],map=head.map(h=>(HEADERS.find(([,re])=>re.test(h.trim()))||[])[0]);
+  if(!map.some(Boolean)||!R.length)throw new Error();
+  sheet=R.slice(0,100).map(r=>{const o={};map.forEach((k,i)=>{if(k&&!o[k])o[k]=(r[i]||"").trim()});if("first"in o||"last"in o){o.name=[o.first,o.last].filter(Boolean).join(" ");delete o.first;delete o.last}if(o.phone)o.phone=phoneFix(o.phone);return o});
+  const used=head.filter((h,i)=>map[i]),skipped=head.filter((h,i)=>!map[i]&&h.trim());
+  $("sheetmsg").textContent=`${sheet.length} people. Used columns: ${used.join(", ")}.`+(skipped.length?` Not used: ${skipped.join(", ")}.`:"")+(R.length>100?" Only the first 100 rows are used.":"");
+  $("prev").hidden=$("next").hidden=sheet.length<2;useRow(0)}
+ catch(e){sheet=[];$("prev").hidden=$("next").hidden=true;$("rowno").textContent="";$("sheetmsg").textContent="The sheet was not read. Use .xlsx or .csv with a header row such as Name, Position, Mobile, Email."}};
+$("prev").onclick=()=>useRow(row-1);$("next").onclick=()=>useRow(row+1);
+$("sample").onclick=()=>save("cards-sample.csv",new Blob(["\uFEFFName,Position,Company,Mobile,Email,Address,Website\nMona Adel,Product Designer,Acme Trading,+20 100 000 0000,mona@example.com,\"10 Sample Street, Cairo\",https://example.com\n"],{type:"text/csv"}));
+
+step(1);
+</script></body></html>
