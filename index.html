@@ -33,7 +33,7 @@ button,select,input:not([type=checkbox]){min-height:44px}fieldset{border:1px sol
 <nav id="nav"><button data-s="1">1. Design</button><button data-s="2">2. Dynamic content</button><button data-s="3">3. Details and QR</button><button data-s="4">4. Final check</button></nav>
 
 <section id="s1">
-<p>Upload your card template. Its text, logo and QR code are removed, and yours go in the same places. If this page asks to use Claude, allow it: the template images are sent to Claude to be read.</p>
+<p>Upload your card template. Its text, logo and QR code are removed, and yours go in the same places.<span id="claudenote" hidden> If this page asks to use Claude, allow it: the template images are sent to Claude to be read.</span><span id="localnote"> The template images are read in your browser.</span></p>
 <div class="row"><label>Card width (cm)<input id="cardw" type="number" value="9" step="0.1" min="5" max="12"></label><label>Card height (cm)<input id="cardh" type="number" value="5" step="0.1" min="3" max="8"></label></div>
 <div class="row"><label>Front, with content<input id="front" type="file" accept="image/*"></label><label>Front, without content (optional)<input id="frontblank" type="file" accept="image/*"></label></div>
 <div class="row"><label>Back, with content (optional)<input id="back" type="file" accept="image/*"></label><label>Back, without content (optional)<input id="backblank" type="file" accept="image/*"></label></div>
@@ -657,6 +657,7 @@ $("link").onchange=()=>{fit();
  linked=$("link").checked;refresh()};
 
 /* downloads */
+if(window.claude?.use){$("claudenote").hidden=false;$("localnote").hidden=true}
 if(window.claude?.use)claude.use("downloads").then(d=>dl=d);
 // print PDF name: 2026-12_CompanyName_BusinessCard_v01. The next version is remembered per company in this browser.
 const versions={};
